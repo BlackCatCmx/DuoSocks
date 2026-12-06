@@ -305,6 +305,12 @@ install_one() {
     write_service
     rc-update add "$SERVICE" default
     rc-service "$SERVICE" start
+    waited=0
+    until port_busy "$PORT"; do
+        [ "$waited" -lt 8 ] || die "$KIND 服务启动超时：端口 $PORT 未监听"
+        sleep 1
+        waited=$((waited + 1))
+    done
     test_proxy "$KIND"
 }
 
